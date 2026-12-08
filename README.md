@@ -72,7 +72,7 @@ No text, trajectory or label from any third-party dataset is included.
 - **Version:** 1.0.0
 - **Author:** Sudheer Kumar Vallandas (Independent Researcher, ORCID [0009-0007-6496-8618](https://orcid.org/0009-0007-6496-8618))
 - **License:** data CC BY 4.0 (`LICENSE-DATA.txt`); code Apache-2.0 (`LICENSE`)
-- **DOI:** [10.5281/zenodo.24988843](https://doi.org/10.5281/zenodo.24988843) (reserved on Zenodo; not yet published)
+- **DOI:** [10.5281/zenodo.24988843](https://doi.org/10.5281/zenodo.24988843) ([Zenodo record](https://zenodo.org/records/24988843), concept DOI [10.5281/zenodo.24988842](https://doi.org/10.5281/zenodo.24988842) for all versions)
 
 ## At a glance
 

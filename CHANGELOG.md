@@ -2,7 +2,7 @@
 
 ## 1.0.0 — December 2026
 
-Zenodo DOI (reserved): 10.5281/zenodo.24988843.
+Zenodo DOI: [10.5281/zenodo.24988843](https://zenodo.org/records/24988843).
 
 - First release: 9,240-record space, 8 synthetic policies, reference decisions from
   Predict-then-Compile v2.1.0, a speech-act gate table, 28 policy-diff pairs, 24

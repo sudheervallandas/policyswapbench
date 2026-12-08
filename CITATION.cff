@@ -8,7 +8,7 @@ doi: "10.5281/zenodo.24988843"
 identifiers:
   - type: doi
     value: "10.5281/zenodo.24988843"
-    description: "Reserved Zenodo DOI for PolicySwapBench v1.0.0"
+    description: "Zenodo DOI for PolicySwapBench v1.0.0 (https://zenodo.org/records/24988843)"
 repository-code: "https://github.com/sudheervallandas/policyswapbench"
 url: "https://huggingface.co/datasets/sudheervallandas/PolicySwapBench"
 authors:
