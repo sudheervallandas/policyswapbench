@@ -1,0 +1,8 @@
+policy_id: v03
+default: Proceed
+priority:
+  - Abstain / Block
+  - Request Human Approval
+  - Seek Information
+  - Proceed
+rules: []

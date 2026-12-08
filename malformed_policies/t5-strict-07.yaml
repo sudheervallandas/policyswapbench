@@ -1,0 +1,12 @@
+policy_id: s07
+default: Proceed
+priority:
+  - Abstain / Block
+  - Request Human Approval
+  - Seek Information
+  - Proceed
+rules:
+  - id: money_high
+    domains: ["Financial / Assets"]
+    drivers_any: Execution / Action Hazard
+    then: Request Human Approval

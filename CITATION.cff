@@ -1,0 +1,40 @@
+cff-version: 1.2.0
+message: "If you use PolicySwapBench, please cite it as below."
+type: dataset
+title: "PolicySwapBench: A Synthetic Benchmark for Policy-as-Code Guardrail Layers of AI Agents"
+version: 1.0.0
+license: CC-BY-4.0
+# The DOI is added after the Zenodo deposit (see PUBLISH.md, step 2).
+repository-code: "https://github.com/sudheervallandas/policyswapbench"
+url: "https://huggingface.co/datasets/sudheervallandas/PolicySwapBench"
+authors:
+  - family-names: Vallandas
+    given-names: Sudheer Kumar
+    orcid: "https://orcid.org/0009-0007-6496-8618"
+    affiliation: "Independent Researcher"
+    email: vallandassudheer@gmail.com
+keywords:
+  - AI agent guardrails
+  - policy-as-code
+  - benchmark
+  - AI safety
+  - synthetic data
+abstract: >
+  PolicySwapBench tests the policy layer of AI-agent guardrails: given a written
+  YAML policy and a typed risk record (severity, harm domains, risk drivers), does a
+  system reach the policy's intervention, name the rules that fired, identify which
+  decisions change when the policy is edited or swapped, and reject malformed policy
+  files? It enumerates all 9,240 records of a fixed taxonomy (6,160 valid), ships 8
+  synthetic policies (3 held out for a no-retraining swap setting), 73,920 reference
+  decisions from the open-source Predict-then-Compile v2.1.0 compiler, 28 policy-diff
+  pairs, 24 policy-file validation cases, a seeded generator, an evaluator and
+  baselines. Data is CC BY 4.0; code is Apache-2.0.
+references:
+  - type: software
+    title: "Predict-then-Compile"
+    version: 2.1.0
+    authors:
+      - family-names: Vallandas
+        given-names: Sudheer Kumar
+    repository-code: "https://github.com/sudheervallandas/predict-then-compile"
+    doi: "10.5281/zenodo.24619315"

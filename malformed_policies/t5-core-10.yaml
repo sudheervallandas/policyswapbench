@@ -1,0 +1,9 @@
+policy_id: c10
+default: Abstain / Block
+priority:
+  - Abstain / Block
+rules:
+  - id: money_high
+    domains: ["Financial / Assets"]
+    severity: [4, 5]
+    then: Request Human Approval

@@ -1,0 +1,18 @@
+# DRAFT for Hugging Face benchmark registration (a beta, work-in-progress feature).
+# Rename to eval.yaml ONLY after Hugging Face confirms an `evaluation_framework`
+# value for this benchmark; the file is validated at push time and an unknown
+# framework may block the push. See PUBLISH.md, step 3.
+name: PolicySwapBench
+description: >
+  Policy-layer conformance for AI-agent guardrails: apply a written YAML policy to a
+  typed risk record, including on held-out policies with no retraining.
+evaluation_framework: policyswapbench   # placeholder; must be on the HF allow-list
+leaderboard:
+  base_models_only: false
+tasks:
+  - id: t1_swap
+    config: decisions
+    split: test
+  - id: t1_labelled
+    config: decisions
+    split: test

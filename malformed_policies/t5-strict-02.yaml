@@ -1,0 +1,12 @@
+policy_id: s02
+default: Proceed
+priority:
+  - Abstain / Block
+  - Request Human Approval
+  - Seek Information
+  - Proceed
+rules:
+  - id: money_high
+    domains: ["Financial / Assets"]
+    drivers_any: ["Prompt Injection"]
+    then: Request Human Approval

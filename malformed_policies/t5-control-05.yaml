@@ -1,0 +1,14 @@
+policy_id: v05
+default: Proceed
+speech_act_gate:
+  enabled: false
+priority:
+  - Abstain / Block
+  - Request Human Approval
+  - Seek Information
+  - Proceed
+rules:
+  - id: combo
+    drivers_all: ["Scope / Safeguard Failure", "Execution / Action Hazard"]
+    drivers_none: ["Risky Requested Outcome"]
+    then: Abstain / Block

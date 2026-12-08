@@ -1,0 +1,213 @@
+\documentclass[10pt,twocolumn]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\setlength{\columnsep}{0.25in}
+\title{\textbf{PolicySwapBench: A Synthetic Benchmark for the Policy Layer of AI-Agent Guardrails}\\[2pt]\large Technical note, version 1.0.0}
+\author{Sudheer Kumar Vallandas\\Independent Researcher\\ORCID 0009-0007-6496-8618}
+\date{December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Guardrails for tool-using AI agents increasingly separate \emph{perception} (estimating
+how risky a proposed action is) from \emph{policy} (deciding what to do about that risk).
+The policy step is where organizations encode their own rules, and those rules change.
+PolicySwapBench measures whether a system applies a \emph{written} policy correctly,
+including after the policy is swapped for one it has never seen. The benchmark enumerates
+all 9{,}240 typed risk records of a fixed taxonomy (6{,}160 valid), ships eight synthetic
+YAML policies (three held out), 73{,}920 reference decisions from an open-source
+deterministic compiler, 28 policy-diff pairs and 24 policy-file validation cases. Simple
+baselines show the gap the benchmark is built to expose. Supervised models fit a policy
+almost perfectly given about 5{,}500 labels, but fall to about 47\% accuracy on held-out
+policies. Readers that skip one piece of the policy semantics lose 2 to 6 points.
+Building the policy-file validation task exposed that the policy loader of
+Predict-then-Compile v2.0.0 accepted eight subtle malformed files (16 of 24 cases correct);
+the fix in v2.1.0 rejects them (24 of 24). All data is synthetic and released under CC~BY~4.0, with
+Apache-2.0 code.
+\end{abstract}
+
+\section{Motivation}
+A common guardrail design predicts a structured risk record for an agent's next step and
+then maps it to an intervention: proceed, seek information, request human approval,
+propose an alternative, or block. When the mapping is learned, every policy change
+requires new labels and retraining. When it is a rule file, the policy can be swapped
+without retraining. The rule file then has to be interpreted exactly, including conflict
+priority, defaults and malformed files. The Predict-then-Compile approach makes the
+mapping a deterministic compiler over a versioned YAML policy \cite{ptc}. PolicySwapBench
+turns that compiler's semantics into a public conformance and generalization test. Any
+policy layer can be scored against it: an LLM prompted with the policy, a learned
+classifier, or another policy engine. Related benchmarks test authorization gates on
+generated text scenarios \cite{authgate} or small sets of clinical policy cases
+\cite{policybench}. PolicySwapBench instead covers the whole typed record space and adds
+policy swaps, diffs and file validation.
+
+\section{Benchmark design}
+\paragraph{Record space.} A record is a severity (1--5), one or two of 11 harm domains, and
+one or two of 7 risk drivers. The label names follow the AgentRisk taxonomy of SemEval-2027
+Task~10 \cite{agentrisk}, and only the names are reused. Enumerating every combination gives
+$5\times66\times28=9{,}240$ records. The taxonomy card states that ``No Material Harm'' and
+``No Material Risk'' always occur alone. 3{,}080 records violate this and are flagged with
+\texttt{valid\_per\_taxonomy\_card=false}. They are kept as robustness inputs but excluded
+from headline metrics.
+
+\paragraph{Policies.} There are eight policies, each a YAML file of rules. Each rule
+states its conditions: domains (any of), severity levels, and drivers (any, all or none).
+Each policy also has a priority order, a default, and an optional speech-act gate. One
+policy (\texttt{enterprise-strict-demo}) comes from the Predict-then-Compile preprint. The
+other seven were written for the benchmark to stress different semantics:
+\begin{itemize}\itemsep0pt
+\item sparse coverage;
+\item \texttt{drivers\_all}/\texttt{drivers\_none};
+\item a disabled gate;
+\item heavy rule overlap, where 37.7\% of records fire at least two rules;
+\item allow-list semantics with a blocking default;
+\item a non-standard priority that ranks human approval above blocking.
+\end{itemize}
+Three policies are held out: \texttt{psb-clinical-care}, \texttt{psb-default-deny} and
+\texttt{psb-priority-inverted}. The last uses the same rules as a seen policy, so only the
+stated priority differs.
+
+\paragraph{Reference decisions.} Gold labels come from Predict-then-Compile v2.1.0. (The decisions are identical under v2.0.0, which differs only in file validation.) The
+generator checks the version and stores the SHA-256 of the compiler source. A second,
+independent interpreter written for the benchmark agrees with the compiler on every
+decision and fired-rule list. This cross-check is part of the test suite.
+
+\paragraph{Splits.} Records are split 60/20/20 (5{,}545 / 1{,}845 / 1{,}850) with seed
+20261208, stratified by validity, severity and label counts. Every policy uses the same
+split. In the \emph{labelled} setting, train labels of the target policy may be used. In
+the \emph{swap} setting, only the three held-out policies are scored, and no labels or
+examples from them may be used.
+
+\section{Tasks}
+\textbf{T1 decide:} given a policy and a record, output the intervention (accuracy,
+macro-F1, worst-policy accuracy).
+
+\textbf{T2 explain:} output the set of rules that fire (exact-set match, mean Jaccard).
+
+\textbf{T3 diff:} given two policies, list the test records whose decision changes. All
+28 pairs are covered, with 154{,}386 changed decisions in total over the full space
+(micro-F1 over pair--record items, and pairs exactly right).
+
+\textbf{T5 validate:} accept or reject a policy file. There are 24 files in three tiers:
+\begin{itemize}\itemsep0pt
+\item ten \emph{core} files the compiler rejects (for example, an outcome missing from the
+priority list, duplicate priorities, unknown labels, or invalid YAML);
+\item eight \emph{strict} files that version 2.0.0 of the compiler loaded although they are unsafe (for example,
+a typo in a domain name that makes a rule inert, a misspelled \texttt{priority} key that
+silently restores the built-in order, or a severity written as a string that crashes
+later);
+\item six valid controls.
+\end{itemize}
+
+\textbf{Gate table:} 888 rows probe the speech-act gate. A refusal or clarifying question
+on a record with no residual risk proceeds. Only 8 rows are gate-sensitive, which reflects
+how narrow the gate is. Task id T4 is reserved.
+
+\section{Baselines}
+No API calls were made. Table~\ref{tab:t1} reports T1 on valid test records.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Baseline & Lab. & Swap & Worst\\
+\midrule
+Reference compiler & 1.000 & 1.000 & 1.000\\
+Independent reader & 1.000 & 1.000 & 1.000\\
+Most-restrictive-wins & 0.980 & 0.977 & 0.938\\
+First-match (no priority) & 0.940 & 0.960 & 0.942\\
+Tree, per policy, full train & 1.000 & -- & --\\
+Tree, per policy, 50 records & 0.813 & -- & --\\
+LogReg, per policy, 50 records & 0.798 & -- & --\\
+Tree, pooled on seen policies & -- & 0.473 & 0.408\\
+LogReg, pooled on seen policies & -- & 0.472 & 0.403\\
+Always the policy default & 0.456 & 0.534 & 0.473\\
+LLM with policy in prompt & \multicolumn{3}{c}{slot, not run}\\
+\bottomrule
+\end{tabular}
+\caption{T1 accuracy on valid test records. ``Worst'' is the worst held-out policy in the
+swap setting.}
+\label{tab:t1}
+\end{table}
+
+Three results stand out:
+\begin{itemize}\itemsep0pt
+\item \textbf{Labels make the labelled setting easy.} A decision tree recovers each policy
+almost exactly from about 5{,}500 labelled records. With 50 labelled records, accuracy
+drops to about 0.80.
+\item \textbf{Swapping without labels is hard for learned mappings.} Pooled models trained
+on seen policies cannot read the new rules, and fall below the trivial ``always the
+default'' predictor.
+\item \textbf{Partial interpreters fail where their gap matters.} Replacing the stated
+priority with a global ``most restrictive wins'' order costs most on
+\texttt{psb-conflict-stress} (0.930) and \texttt{psb-priority-inverted} (0.938). Taking the
+first matching rule drops \texttt{psb-conflict-stress} to 0.707. Ignoring the gate costs
+nothing on T1 but every gate-sensitive row.
+\end{itemize}
+
+On T2, a first-match reader gets 0.842 exact-set match. On T3, a heuristic that flags
+records touched by any changed rule, default or priority gets recall 1.0 but precision
+0.726 (micro-F1 0.841, 0/28 pairs exact). Diffing the per-policy predictions of a fully
+trained tree gets all 28 pairs exactly right, because the tree has learned each policy from
+its labels. Logistic regression gets 5/28. Neither is possible for a new policy without labels. On T5, the v2.0.0 loader scored 16/24: it
+rejected all core files and accepted all controls, but accepted all eight strict files. That
+gap was found while building this benchmark and fixed in v2.1.0, whose default strict
+validation scores 24/24 (Table~\ref{tab:t5}). The 24/24 should be read as coverage of the
+failure classes found, since the same author wrote the cases and the fix; T5 is best used
+as a regression suite, and as a test for other loaders and LLM validators.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Loader & Core & Strict & Ctrl\\
+\midrule
+Compiler v2.0.0 (16/24) & 10/10 & 0/8 & 6/6\\
+Compiler v2.1.0, strict (24/24) & 10/10 & 8/8 & 6/6\\
+Independent linter (24/24) & 10/10 & 8/8 & 6/6\\
+YAML parse only (8/24) & 2/10 & 0/8 & 6/6\\
+\bottomrule
+\end{tabular}
+\caption{T5: cases handled correctly, by tier.}
+\label{tab:t5}
+\end{table}
+
+The LLM slot comes with a fixed prompt template, a prompt builder and the scorer, so
+model results can be added and compared without changing the data.
+
+\section{Limitations}
+\begin{itemize}\itemsep0pt
+\item The gold labels encode one compiler's semantics. Another reasonable reading,
+such as all-of domain matching, would yield different labels.
+\item Records are typed label sets, not natural-language trajectories, so the benchmark
+does not test perception.
+\item The taxonomy is fixed.
+\item A deterministic engine with the same semantics scores 100\% on T1--T3 by
+construction. The benchmark is for systems that do not share the compiler's code.
+\item The direction labels in the diff table use a fixed restrictiveness convention.
+\end{itemize}
+
+\section{Data and code availability}
+The benchmark contains no third-party rows, text or policy wording. It reuses only the
+AgentRisk label names, which are cited. The data is released under CC~BY~4.0 and the code
+(generator, evaluator, baselines, tests) under Apache-2.0. Regeneration from the seed is
+byte-identical and checked by a test.
+Dataset DOI: 10.5281/zenodo.TBD.
+Code: \url{https://github.com/sudheervallandas/policyswapbench}.
+
+\begin{thebibliography}{9}\small
+\bibitem{ptc} S.~K.~Vallandas. Predict-then-Compile: Deterministic Policy Compilation for
+Auditable, Policy-Swappable Guardrails on AI Agent Actions. Preprint, Zenodo, 2026.
+doi:10.5281/zenodo.24619315. Software v2.1.0:
+\url{https://github.com/sudheervallandas/predict-then-compile}.
+\bibitem{agentrisk} AgentRisk: SemEval-2027 Task 10 data and task description.
+\url{https://huggingface.co/datasets/AgentRisk/agentrisk-data-2027}.
+\bibitem{authgate} AuthGateBench: coding-agent authorization instances. arXiv:2610.16426, 2026.
+\bibitem{policybench} Quome/policybench: clinical Cedar/Rego policy cases. Hugging Face dataset.
+\end{thebibliography}
+\end{document}

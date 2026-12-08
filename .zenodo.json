@@ -1,0 +1,40 @@
+{
+  "upload_type": "dataset",
+  "title": "PolicySwapBench: A Synthetic Benchmark for Policy-as-Code Guardrail Layers of AI Agents",
+  "version": "1.0.0",
+  "language": "eng",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {
+      "name": "Vallandas, Sudheer Kumar",
+      "affiliation": "Independent Researcher",
+      "orcid": "0009-0007-6496-8618"
+    }
+  ],
+  "description": "<p>PolicySwapBench tests the <strong>policy layer</strong> of AI-agent guardrails: given a written YAML policy and a typed risk record (severity, harm domains, risk drivers), does a system reach the policy's intervention (T1), name the rules that fired (T2), identify exactly which decisions change when the policy is edited or swapped (T3), and reject malformed policy files instead of failing open (T5)?</p><p>The release enumerates all 9,240 records of a fixed label taxonomy (6,160 valid under the taxonomy card), ships 8 synthetic YAML policies (3 held out for a no-retraining policy-swap setting), 73,920 reference decisions produced by the open-source Predict-then-Compile v2.1.0 compiler, an 888-row speech-act gate table, 28 policy-diff pairs (154,386 changed decisions), 24 policy-file validation cases, a seeded generator (seed 20261208, byte-identical regeneration), an evaluator, baseline results and a slot for LLM baselines.</p><p>All data is synthetic. Only the label names of the AgentRisk (SemEval-2027 Task 10) taxonomy are reused; no rows, text or policy wording from that dataset are included.</p><p>Data files are licensed CC BY 4.0. Code files (src/, tests/, run_all.sh) are licensed Apache-2.0; see LICENSE and LICENSE-DATA.txt.</p>",
+  "keywords": [
+    "AI agent guardrails",
+    "policy-as-code",
+    "benchmark",
+    "AI safety",
+    "synthetic data",
+    "policy swap",
+    "fail-closed"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.24619315",
+      "relation": "references",
+      "resource_type": "publication-preprint",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "https://github.com/sudheervallandas/predict-then-compile/tree/v2.1.0",
+      "relation": "requires",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ],
+  "notes": "Version 1.0.0. Baselines are deterministic readers, trivial predictors and scikit-learn models; no LLM baselines are included in this version."
+}

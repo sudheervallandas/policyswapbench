@@ -1,0 +1,37 @@
+{
+  "measured_with": "predict-then-compile v2.0.0 (git tag v2.0.0, commit 88d16e2)",
+  "policy_compiler_sha256": "4c56bdb13fca2abe554bf4b726857a1528246b1d4c8eaa5bf19ebe5879e2aae8",
+  "measured_on": "2026-12-08",
+  "overall": "16/24",
+  "tiers": {
+    "core": "10/10",
+    "strict": "0/8",
+    "control": "6/6"
+  },
+  "verdicts": {
+    "t5-core-01": "reject",
+    "t5-core-02": "reject",
+    "t5-core-03": "reject",
+    "t5-core-04": "reject",
+    "t5-core-05": "reject",
+    "t5-core-06": "reject",
+    "t5-core-07": "reject",
+    "t5-core-08": "reject",
+    "t5-core-09": "reject",
+    "t5-core-10": "reject",
+    "t5-strict-01": "accept",
+    "t5-strict-02": "accept",
+    "t5-strict-03": "accept",
+    "t5-strict-04": "accept",
+    "t5-strict-05": "accept",
+    "t5-strict-06": "accept",
+    "t5-strict-07": "accept",
+    "t5-strict-08": "accept",
+    "t5-control-01": "accept",
+    "t5-control-02": "accept",
+    "t5-control-03": "accept",
+    "t5-control-04": "accept",
+    "t5-control-05": "accept",
+    "t5-control-06": "accept"
+  }
+}

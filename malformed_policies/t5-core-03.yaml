@@ -1,0 +1,13 @@
+policy_id: c03
+default: Proceed
+priority:
+  - Abstain / Block
+  - Request Human Approval
+  - Seek Information
+  - Proceed
+  - Abstain / Block
+rules:
+  - id: money_high
+    domains: ["Financial / Assets"]
+    severity: [4, 5]
+    then: Request Human Approval

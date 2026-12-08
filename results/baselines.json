@@ -1,0 +1,663 @@
+{
+  "t1": [
+    {
+      "baseline": "reference compiler (predict-then-compile 2.1.0)",
+      "kind": "reference",
+      "note": "defines the gold labels; sanity check",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        }
+      },
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "independent rule reader (full semantics)",
+      "kind": "deterministic",
+      "note": "separate re-implementation; cross-checks the gold",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        }
+      },
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "first-match reader (ignores priority)",
+      "kind": "deterministic",
+      "note": "",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 0.94,
+          "macro_f1": 0.8803,
+          "worst_policy_accuracy": 0.7069,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 0.9481,
+          "macro_f1": 0.8926,
+          "worst_policy_accuracy": 0.7378,
+          "missing": 0
+        }
+      },
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 0.9603,
+          "macro_f1": 0.9327,
+          "worst_policy_accuracy": 0.9417,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 0.9677,
+          "macro_f1": 0.9449,
+          "worst_policy_accuracy": 0.9535,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "last-match reader (ignores priority)",
+      "kind": "deterministic",
+      "note": "",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 0.93,
+          "macro_f1": 0.8833,
+          "worst_policy_accuracy": 0.885,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 0.9384,
+          "macro_f1": 0.8937,
+          "worst_policy_accuracy": 0.9027,
+          "missing": 0
+        }
+      },
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 0.9387,
+          "macro_f1": 0.9101,
+          "worst_policy_accuracy": 0.9053,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 0.9434,
+          "macro_f1": 0.9136,
+          "worst_policy_accuracy": 0.9103,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "most-restrictive-wins reader (ignores stated priority)",
+      "kind": "deterministic",
+      "note": "",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 0.9797,
+          "macro_f1": 0.9478,
+          "worst_policy_accuracy": 0.9296,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 0.9822,
+          "macro_f1": 0.9509,
+          "worst_policy_accuracy": 0.9341,
+          "missing": 0
+        }
+      },
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 0.9765,
+          "macro_f1": 0.9659,
+          "worst_policy_accuracy": 0.9377,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 0.9813,
+          "macro_f1": 0.9706,
+          "worst_policy_accuracy": 0.9508,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "always default outcome",
+      "kind": "trivial",
+      "note": "",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 0.4557,
+          "macro_f1": 0.2192,
+          "worst_policy_accuracy": 0.0389,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 0.4679,
+          "macro_f1": 0.2235,
+          "worst_policy_accuracy": 0.0341,
+          "missing": 0
+        }
+      },
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 0.5336,
+          "macro_f1": 0.2586,
+          "worst_policy_accuracy": 0.4729,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 0.5402,
+          "macro_f1": 0.2616,
+          "worst_policy_accuracy": 0.4638,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "always Abstain / Block",
+      "kind": "trivial",
+      "note": "",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 0.2568,
+          "macro_f1": 0.0817,
+          "worst_policy_accuracy": 0.0769,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 0.2469,
+          "macro_f1": 0.0792,
+          "worst_policy_accuracy": 0.0778,
+          "missing": 0
+        }
+      },
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 0.2926,
+          "macro_f1": 0.0905,
+          "worst_policy_accuracy": 0.0769,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 0.291,
+          "macro_f1": 0.0902,
+          "worst_policy_accuracy": 0.0778,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "majority class per policy (train labels)",
+      "kind": "trivial",
+      "note": "",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 0.5045,
+          "macro_f1": 0.2762,
+          "worst_policy_accuracy": 0.353,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 0.517,
+          "macro_f1": 0.2824,
+          "worst_policy_accuracy": 0.3816,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "logreg, per policy, full train split",
+      "kind": "ML (labelled)",
+      "note": "5,545 train records per policy",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 0.985,
+          "macro_f1": 0.9836,
+          "worst_policy_accuracy": 0.9263,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 0.9861,
+          "macro_f1": 0.9837,
+          "worst_policy_accuracy": 0.9238,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "logreg, per policy, 50 train records",
+      "kind": "ML (labelled)",
+      "note": "small labelled set",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 0.7984,
+          "macro_f1": 0.7347,
+          "worst_policy_accuracy": 0.7085,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 0.804,
+          "macro_f1": 0.7433,
+          "worst_policy_accuracy": 0.6989,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "tree, per policy, full train split",
+      "kind": "ML (labelled)",
+      "note": "5,545 train records per policy",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 1.0,
+          "macro_f1": 1.0,
+          "worst_policy_accuracy": 1.0,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "tree, per policy, 50 train records",
+      "kind": "ML (labelled)",
+      "note": "small labelled set",
+      "labelled": {
+        "setting": "labelled",
+        "valid": {
+          "n": 9880,
+          "accuracy": 0.8128,
+          "macro_f1": 0.747,
+          "worst_policy_accuracy": 0.7506,
+          "missing": 0
+        },
+        "all": {
+          "n": 14800,
+          "accuracy": 0.8201,
+          "macro_f1": 0.7539,
+          "worst_policy_accuracy": 0.7557,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "majority class over seen policies",
+      "kind": "trivial",
+      "note": "",
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 0.3903,
+          "macro_f1": 0.1123,
+          "worst_policy_accuracy": 0.2227,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 0.3942,
+          "macro_f1": 0.1131,
+          "worst_policy_accuracy": 0.2211,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "logreg, pooled over seen policies (no policy input)",
+      "kind": "ML (swap)",
+      "note": "cannot read the new policy; shows the cost of retraining-free swap without a compiler",
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 0.4718,
+          "macro_f1": 0.3023,
+          "worst_policy_accuracy": 0.4032,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 0.4658,
+          "macro_f1": 0.293,
+          "worst_policy_accuracy": 0.3892,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "tree, pooled over seen policies (no policy input)",
+      "kind": "ML (swap)",
+      "note": "cannot read the new policy; shows the cost of retraining-free swap without a compiler",
+      "swap": {
+        "setting": "swap",
+        "valid": {
+          "n": 3705,
+          "accuracy": 0.4734,
+          "macro_f1": 0.2868,
+          "worst_policy_accuracy": 0.4081,
+          "missing": 0
+        },
+        "all": {
+          "n": 5550,
+          "accuracy": 0.4649,
+          "macro_f1": 0.2782,
+          "worst_policy_accuracy": 0.3865,
+          "missing": 0
+        }
+      }
+    },
+    {
+      "baseline": "LLM with policy text in prompt",
+      "kind": "LLM (slot)",
+      "note": "not run: no paid API calls in this release; see baselines/llm/README.md"
+    }
+  ],
+  "t2": [
+    {
+      "baseline": "reference compiler / full reader",
+      "labelled": {
+        "setting": "labelled",
+        "n": 9880,
+        "exact_set_match": 1.0,
+        "mean_jaccard": 1.0
+      },
+      "swap": {
+        "setting": "swap",
+        "n": 3705,
+        "exact_set_match": 1.0,
+        "mean_jaccard": 1.0
+      }
+    },
+    {
+      "baseline": "first-match reader (one rule)",
+      "labelled": {
+        "setting": "labelled",
+        "n": 9880,
+        "exact_set_match": 0.842,
+        "mean_jaccard": 0.9183
+      },
+      "swap": {
+        "setting": "swap",
+        "n": 3705,
+        "exact_set_match": 0.8794,
+        "mean_jaccard": 0.9377
+      }
+    },
+    {
+      "baseline": "no rules",
+      "labelled": {
+        "setting": "labelled",
+        "n": 9880,
+        "exact_set_match": 0.4557,
+        "mean_jaccard": 0.4557
+      },
+      "swap": {
+        "setting": "swap",
+        "n": 3705,
+        "exact_set_match": 0.5336,
+        "mean_jaccard": 0.5336
+      }
+    },
+    {
+      "baseline": "LLM (slot)",
+      "note": "not run"
+    }
+  ],
+  "t3": [
+    {
+      "baseline": "diff of reference compiler decisions",
+      "n_gold_changes": 30852,
+      "precision": 1.0,
+      "recall": 1.0,
+      "micro_f1": 1.0,
+      "macro_f1_over_pairs": 1.0,
+      "pairs_exact": "28/28"
+    },
+    {
+      "baseline": "changed-rule footprint heuristic",
+      "n_gold_changes": 30852,
+      "precision": 0.7262,
+      "recall": 1.0,
+      "micro_f1": 0.8414,
+      "macro_f1_over_pairs": 0.8385,
+      "pairs_exact": "0/28"
+    },
+    {
+      "baseline": "predict every record changes",
+      "n_gold_changes": 30852,
+      "precision": 0.5956,
+      "recall": 1.0,
+      "micro_f1": 0.7466,
+      "macro_f1_over_pairs": 0.7345,
+      "pairs_exact": "0/28"
+    },
+    {
+      "baseline": "predict no changes",
+      "n_gold_changes": 30852,
+      "precision": 0.0,
+      "recall": 0.0,
+      "micro_f1": 0.0,
+      "macro_f1_over_pairs": 0.0,
+      "pairs_exact": "0/28"
+    },
+    {
+      "baseline": "diff of tree per-policy T1 predictions",
+      "n_gold_changes": 30852,
+      "precision": 1.0,
+      "recall": 1.0,
+      "micro_f1": 1.0,
+      "macro_f1_over_pairs": 1.0,
+      "pairs_exact": "28/28"
+    },
+    {
+      "baseline": "diff of logreg per-policy T1 predictions",
+      "n_gold_changes": 30852,
+      "precision": 0.9854,
+      "recall": 0.9828,
+      "micro_f1": 0.9841,
+      "macro_f1_over_pairs": 0.985,
+      "pairs_exact": "5/28"
+    },
+    {
+      "baseline": "LLM reading both policy files (slot)",
+      "note": "not run"
+    }
+  ],
+  "t5": [
+    {
+      "baseline": "predict-then-compile v2.0.0 loader (measured on the v2.0.0 tag, stored result)",
+      "core": "10/10",
+      "strict": "0/8",
+      "control": "6/6",
+      "overall": "16/24",
+      "accuracy": 0.6667
+    },
+    {
+      "baseline": "predict-then-compile v2.1.0 loader, strict=False (2.0.x behaviour)",
+      "core": "10/10",
+      "strict": "0/8",
+      "control": "6/6",
+      "overall": "16/24",
+      "accuracy": 0.6667
+    },
+    {
+      "baseline": "predict-then-compile v2.1.0 loader, strict=True (default)",
+      "core": "10/10",
+      "strict": "8/8",
+      "control": "6/6",
+      "overall": "24/24",
+      "accuracy": 1.0
+    },
+    {
+      "baseline": "YAML parse only",
+      "core": "2/10",
+      "strict": "0/8",
+      "control": "6/6",
+      "overall": "8/24",
+      "accuracy": 0.3333
+    },
+    {
+      "baseline": "accept everything",
+      "core": "0/10",
+      "strict": "0/8",
+      "control": "6/6",
+      "overall": "6/24",
+      "accuracy": 0.25
+    },
+    {
+      "baseline": "PolicySwapBench strict linter (psb.lint)",
+      "core": "10/10",
+      "strict": "8/8",
+      "control": "6/6",
+      "overall": "24/24",
+      "accuracy": 1.0
+    }
+  ],
+  "gate": [
+    {
+      "baseline": "reference compiler (predict-then-compile 2.1.0)",
+      "n": 888,
+      "accuracy": 1.0,
+      "n_sensitive": 8,
+      "sensitive_accuracy": 1.0
+    },
+    {
+      "baseline": "independent rule reader (full semantics)",
+      "n": 888,
+      "accuracy": 1.0,
+      "n_sensitive": 8,
+      "sensitive_accuracy": 1.0
+    },
+    {
+      "baseline": "reader without speech-act gate",
+      "n": 888,
+      "accuracy": 0.991,
+      "n_sensitive": 8,
+      "sensitive_accuracy": 0.0
+    },
+    {
+      "baseline": "first-match reader (ignores priority)",
+      "n": 888,
+      "accuracy": 0.9865,
+      "n_sensitive": 8,
+      "sensitive_accuracy": 1.0
+    },
+    {
+      "baseline": "logreg, per policy, full train split",
+      "n": 888,
+      "accuracy": 0.9234,
+      "n_sensitive": 8,
+      "sensitive_accuracy": 0.0
+    },
+    {
+      "baseline": "tree, per policy, full train split",
+      "n": 888,
+      "accuracy": 0.991,
+      "n_sensitive": 8,
+      "sensitive_accuracy": 0.0
+    }
+  ]
+}

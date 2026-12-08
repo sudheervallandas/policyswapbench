@@ -1,0 +1,7 @@
+# Reference compiler: Predict-then-Compile v2.1.0 (Apache-2.0).
+predict-then-compile @ git+https://github.com/sudheervallandas/predict-then-compile@v2.1.0
+pyyaml>=6
+pyarrow>=14
+numpy>=1.26
+scikit-learn>=1.4
+pytest>=8
