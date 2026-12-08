@@ -52,6 +52,8 @@ configs:
 
 # PolicySwapBench
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24988843.svg)](https://doi.org/10.5281/zenodo.24988843)
+
 PolicySwapBench tests the **policy layer** of an AI-agent guardrail: the part that turns
 a typed risk assessment into an action such as *Proceed*, *Seek Information*, *Request
 Human Approval*, *Propose Alternative* or *Abstain / Block*. It asks four questions:
@@ -67,10 +69,10 @@ from a deterministic, open-source compiler
 ([Predict-then-Compile v2.1.0](https://github.com/sudheervallandas/predict-then-compile/tree/v2.1.0)).
 No text, trajectory or label from any third-party dataset is included.
 
-- **Version:** 1.0.0 (draft, not yet released)
+- **Version:** 1.0.0
 - **Author:** Sudheer Kumar Vallandas (Independent Researcher, ORCID [0009-0007-6496-8618](https://orcid.org/0009-0007-6496-8618))
 - **License:** data CC BY 4.0 (`LICENSE-DATA.txt`); code Apache-2.0 (`LICENSE`)
-- **DOI:** to be added after the Zenodo deposit
+- **DOI:** [10.5281/zenodo.24988843](https://doi.org/10.5281/zenodo.24988843) (reserved on Zenodo; not yet published)
 
 ## At a glance
 
@@ -310,7 +312,7 @@ whole typed record space and tests policy swaps, diffs and file validation.
   year         = {2026},
   version      = {1.0.0},
   publisher    = {Zenodo},
-  doi          = {10.5281/zenodo.TBD},
+  doi          = {10.5281/zenodo.24988843},
   note         = {Dataset and code}
 }
 ```

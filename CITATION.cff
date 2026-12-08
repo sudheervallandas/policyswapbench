@@ -4,7 +4,11 @@ type: dataset
 title: "PolicySwapBench: A Synthetic Benchmark for Policy-as-Code Guardrail Layers of AI Agents"
 version: 1.0.0
 license: CC-BY-4.0
-# The DOI is added after the Zenodo deposit (see PUBLISH.md, step 2).
+doi: "10.5281/zenodo.24988843"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24988843"
+    description: "Reserved Zenodo DOI for PolicySwapBench v1.0.0"
 repository-code: "https://github.com/sudheervallandas/policyswapbench"
 url: "https://huggingface.co/datasets/sudheervallandas/PolicySwapBench"
 authors:

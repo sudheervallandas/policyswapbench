@@ -36,5 +36,5 @@
       "scheme": "url"
     }
   ],
-  "notes": "Version 1.0.0. Baselines are deterministic readers, trivial predictors and scikit-learn models; no LLM baselines are included in this version."
+  "notes": "Reserved DOI of this deposit: 10.5281/zenodo.24988843 (record not published at the time this file was committed). Version 1.0.0. Baselines are deterministic readers, trivial predictors and scikit-learn models; no LLM baselines are included in this version."
 }
