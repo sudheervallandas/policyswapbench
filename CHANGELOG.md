@@ -2,6 +2,12 @@
 
 ## 1.0.0 — December 2026
 
+- Published on Hugging Face: https://huggingface.co/datasets/sudheervallandas/policyswapbench
+- Added Parquet copies of the four JSONL tables (`data/records.parquet`,
+  `data/policies.parquet`, `data/policy_pairs.parquet`, `data/policy_files.parquet`;
+  same rows as the JSONL files) and pointed the dataset-card configs at them, because the
+  Hugging Face dataset viewer could not read the JSONL files in this multi-config repo.
+
 Zenodo DOI: [10.5281/zenodo.24988843](https://zenodo.org/records/24988843).
 
 - First release: 9,240-record space, 8 synthetic policies, reference decisions from

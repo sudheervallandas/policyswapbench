@@ -31,15 +31,15 @@ configs:
 - config_name: records
   data_files:
   - split: full
-    path: data/records.jsonl
+    path: data/records.parquet
 - config_name: policies
   data_files:
   - split: full
-    path: data/policies.jsonl
+    path: data/policies.parquet
 - config_name: policy_pairs
   data_files:
   - split: full
-    path: data/policy_pairs.jsonl
+    path: data/policy_pairs.parquet
 - config_name: policy_diffs
   data_files:
   - split: full
@@ -47,7 +47,7 @@ configs:
 - config_name: policy_files
   data_files:
   - split: test
-    path: data/t5_policy_files.jsonl
+    path: data/policy_files.parquet
 ---
 
 # PolicySwapBench
@@ -73,6 +73,7 @@ No text, trajectory or label from any third-party dataset is included.
 - **Author:** Sudheer Kumar Vallandas (Independent Researcher, ORCID [0009-0007-6496-8618](https://orcid.org/0009-0007-6496-8618))
 - **License:** data CC BY 4.0 (`LICENSE-DATA.txt`); code Apache-2.0 (`LICENSE`)
 - **DOI:** [10.5281/zenodo.24988843](https://doi.org/10.5281/zenodo.24988843) ([Zenodo record](https://zenodo.org/records/24988843), concept DOI [10.5281/zenodo.24988842](https://doi.org/10.5281/zenodo.24988842) for all versions)
+- **Hugging Face:** [huggingface.co/datasets/sudheervallandas/policyswapbench](https://huggingface.co/datasets/sudheervallandas/policyswapbench)
 
 ## At a glance
 
