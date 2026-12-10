@@ -1,0 +1,75 @@
+name: I tried it
+description: Tell us what you ran PolicySwapBench against, and what you found. Positive, negative and "it didn't work" reports are all welcome.
+title: "[I tried it] <system or tool you tested>"
+labels: ["i-tried-it"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying PolicySwapBench. This form is for **reproductions and results**: running the reference baselines yourself, or scoring your own system (an LLM gate, a learned classifier, another policy engine, a policy linter). Bugs in the benchmark itself are welcome here too.
+        There is no expectation that you say anything nice. Honest negative results are the point.
+  - type: dropdown
+    id: what
+    attributes:
+      label: What did you do?
+      options:
+        - Reproduced the reference baselines (run_all.sh / tests)
+        - Scored my own system on T1 (decide)
+        - Scored my own system on T2 (explain)
+        - Scored my own system on T3 (policy diff)
+        - Scored my own system on T5 (policy-file validation)
+        - Found a problem with the data, scorer or docs
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System tested (name, version or model id, provider)
+      description: "For an LLM, give the exact model id, provider and the date you accessed it. For a library, the version or commit."
+      placeholder: "e.g. my-policy-engine 0.4.1, or <model-id> via <provider>, accessed 2027-02-03"
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS, Python version, benchmark commit or version (git rev-parse --short HEAD), predict-then-compile version"
+    validations:
+      required: true
+  - type: textarea
+    id: commands
+    attributes:
+      label: Exact commands you ran
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Your numbers
+      description: "Paste the scorer output. Say which setting (labelled or swap) and, for LLMs, the prompt template version, decoding settings and how unparseable answers were counted (the benchmark counts them as wrong)."
+      render: json
+    validations:
+      required: true
+  - type: dropdown
+    id: matches
+    attributes:
+      label: Do your reference-baseline numbers match results/baselines.md?
+      options:
+        - Not applicable (I only scored my own system)
+        - Yes, exactly
+        - Close but not identical (explain below)
+        - No (explain below)
+  - type: textarea
+    id: notes
+    attributes:
+      label: What surprised you, what broke, what was unclear?
+  - type: checkboxes
+    id: held-out
+    attributes:
+      label: Honesty checks (for "swap" results)
+      options:
+        - label: I did not use labels, examples or decisions from the three held-out policies (psb-clinical-care, psb-default-deny, psb-priority-inverted) to train or prompt my system.
+        - label: My results can be reproduced from the commands above.
+  - type: markdown
+    attributes:
+      value: "Please do not paste secrets or API keys. If you would like your result listed in the README, say so below and say how you want to be credited."

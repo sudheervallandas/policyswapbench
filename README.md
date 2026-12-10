@@ -252,6 +252,8 @@ access date and decoding settings.
 
 ## Reproducing
 
+Step-by-step instructions, expected numbers, and how to score your own system: [REPRODUCE.md](REPRODUCE.md).
+
 ```bash
 pip install -r requirements.txt
 ./run_all.sh   # regenerates data/, runs the baselines and the test suite
