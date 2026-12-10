@@ -79,6 +79,28 @@ def write_parquet(path: Path, rows: list[dict], schema) -> None:
     # Fixed writer settings so the file is reproducible byte for byte.
     pq.write_table(table, path, compression="zstd", use_dictionary=True, write_statistics=False)
 
+def write_viewer_parquet(path: Path, rows: list[dict]) -> None:
+    """Write a Parquet copy of a JSONL table for the Hugging Face dataset viewer.
+
+    These copies were first added by hand (commit 6c81622). The schema is inferred
+    from the rows, then adjusted to match those published files byte for byte:
+    list children are named ``item`` and ``severity`` is stored as int8.
+    """
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    table = pa.Table.from_pylist(rows)
+    fields = []
+    for f in table.schema:
+        if pa.types.is_list(f.type):
+            f = pa.field(f.name, pa.list_(pa.field("item", f.type.value_type, nullable=f.type.value_field.nullable)),
+                         nullable=f.nullable)
+        if f.name == "severity":
+            f = pa.field("severity", pa.int8(), nullable=f.nullable)
+        fields.append(f)
+    table = table.cast(pa.schema(fields))
+    pq.write_table(table, path, compression="zstd", use_dictionary=True, write_statistics=False)
+
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__)
@@ -101,6 +123,7 @@ def main(argv: list[str] | None = None) -> None:
     for r in records:
         r["split"] = split_of[r["record_id"]]
     write_jsonl(out / "records.jsonl", records)
+    write_viewer_parquet(out / "records.parquet", records)
 
     # B. policies
     policies = load_policies()
@@ -123,6 +146,7 @@ def main(argv: list[str] | None = None) -> None:
     if missing:
         raise SystemExit(f"held-out policies missing: {missing}")
     write_jsonl(out / "policies.jsonl", pol_rows)
+    write_viewer_parquet(out / "policies.parquet", pol_rows)
 
     # C. reference decisions (T1 decide, T2 explain).
     # Main table: every policy x record for the tool_or_action speech act.
@@ -189,6 +213,7 @@ def main(argv: list[str] | None = None) -> None:
             "n_changed": n["looser"] + n["stricter"], "n_stricter": n["stricter"], "n_looser": n["looser"],
         })
     write_jsonl(out / "policy_pairs.jsonl", pair_rows)
+    write_viewer_parquet(out / "policy_pairs.parquet", pair_rows)
     write_parquet(out / "policy_diffs.parquet", diff_rows, DIFF_SCHEMA)
     if args.jsonl_export:
         write_jsonl(args.jsonl_export / "policy_diffs.jsonl", diff_rows)
@@ -202,6 +227,7 @@ def main(argv: list[str] | None = None) -> None:
         t5_rows.append({k: c[k] for k in ("case_id", "tier", "expected", "error_class", "description")}
                        | {"file": f"malformed_policies/{fname}", "yaml": c["yaml"]})
     write_jsonl(out / "t5_policy_files.jsonl", t5_rows)
+    write_viewer_parquet(out / "policy_files.parquet", t5_rows)
 
     # Manifest
     data_files = sorted(p for p in out.rglob("*") if p.is_file() and p.name != "MANIFEST.json")
