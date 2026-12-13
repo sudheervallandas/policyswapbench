@@ -4,8 +4,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import pytest
-
 from psb.lint import expand_paths, main
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -55,17 +53,41 @@ def test_github_format_adds_annotations(capsys):
     assert "::error file=" in out
 
 
+def test_github_annotation_escapes_file_property(capsys, tmp_path):
+    f = tmp_path / "a:b,c.yaml"
+    f.write_text((MALFORMED / "t5-core-01.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    _, out = run(capsys, f, "--format", "github")
+    assert "::error file=" in out
+    prop = out.split("::error file=")[1].split("::")[0]
+    assert ":" not in prop and "," not in prop
+
+
 def test_no_match_is_exit_2_unless_allowed(capsys, tmp_path):
     assert run(capsys, tmp_path / "nothing-*.yaml")[0] == 2
     assert run(capsys, tmp_path / "nothing-*.yaml", "--allow-empty")[0] == 0
+
+
+def test_typo_is_not_hidden_by_a_matching_path(capsys):
+    code, _ = run(capsys, POLICIES, POLICIES / "does-not-exist.yaml")
+    assert code == 2
 
 
 def test_directories_skip_hidden_folders(tmp_path):
     (tmp_path / ".hidden").mkdir()
     (tmp_path / ".hidden" / "a.yaml").write_text("x: 1\n")
     (tmp_path / "b.yml").write_text("x: 1\n")
+    (tmp_path / "C.YAML").write_text("x: 1\n")
     (tmp_path / "c.txt").write_text("x: 1\n")
-    assert [p.name for p in expand_paths([str(tmp_path)])] == ["b.yml"]
+    files, missing = expand_paths([str(tmp_path)])
+    assert [p.name for p in files] == ["C.YAML", "b.yml"]
+    assert missing == []
+
+
+def test_dash_prefixed_name_after_double_dash(capsys, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    Path("-x.yaml").write_text((MALFORMED / "t5-core-01.yaml").read_text(encoding="utf-8"), encoding="utf-8")
+    code, out = run(capsys, "--", "-x.yaml")
+    assert code == 1 and "-x.yaml: error:" in out
 
 
 def test_not_a_mapping_is_an_error(capsys, tmp_path):

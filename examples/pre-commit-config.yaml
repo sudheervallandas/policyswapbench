@@ -1,7 +1,7 @@
 # Copy this into .pre-commit-config.yaml in your own repository.
 repos:
   - repo: https://github.com/sudheervallandas/policyswapbench
-    rev: main            # pin a release tag or commit once one is available
+    rev: v1.1.0
     hooks:
       - id: psb-lint
         files: ^policies/            # only lint your policy folder

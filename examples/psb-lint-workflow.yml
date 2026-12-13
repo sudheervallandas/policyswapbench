@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: sudheervallandas/policyswapbench@main   # pin a release tag or commit once one is available
+      - uses: sudheervallandas/policyswapbench@v1.1.0
         with:
           paths: policies
           python-version: "3.12"

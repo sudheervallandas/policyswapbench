@@ -55,9 +55,12 @@ jobs:
 
       - name: Check the expected failures happened
         shell: bash
+        env:
+          STRICT_OUTCOME: ${{ steps.strict_fail.outcome }}
+          CORE_OUTCOME: ${{ steps.core_fail.outcome }}
         run: |
-          test "${{ steps.strict_fail.outcome }}" = "failure"
-          test "${{ steps.core_fail.outcome }}" = "failure"
+          test "$STRICT_OUTCOME" = "failure"
+          test "$CORE_OUTCOME" = "failure"
 
   unit-tests:
     name: CLI unit tests

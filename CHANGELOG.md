@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0, December 2026
 
 - `psb.lint` now has a command line (`psb-lint` or `python -m psb.lint`) with an error and
   warning level, `--fail-on-warning`, and GitHub annotations.
@@ -8,6 +8,10 @@
   (`.pre-commit-hooks.yaml`), with examples in `examples/` and a self-test workflow.
 - The base install is lighter: PyYAML and the compiler only. The data and baseline
   packages moved to the `bench` extra (`requirements.txt` still installs everything).
+  `pip install .` alone no longer pulls them in, so use `.[bench]` or `.[test]` for
+  benchmark work.
+- The manifest still records the benchmark data version (1.0.0). The data files are
+  unchanged from 1.0.0.
 
 ## 1.0.0 — December 2026
 

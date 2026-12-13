@@ -1,10 +1,9 @@
 - id: psb-lint
   name: psb-lint (policy-as-code YAML check)
   description: Checks PolicySwapBench-style policy YAML files for mistakes that make a rule inert or ambiguous.
-  entry: psb-lint
+  entry: psb-lint --
   language: python
   types: [yaml]
-  files: \.ya?ml$
   # Narrow this in your own config, for example: files: ^policies/
+  # Otherwise every YAML file in the repository is checked as if it were a policy.
   pass_filenames: true
-  require_serial: false

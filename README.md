@@ -261,13 +261,15 @@ Errors always fail the run. Warnings fail it only when you ask for that.
 ### On the command line
 
 ```bash
-pip install "git+https://github.com/sudheervallandas/policyswapbench"   # installs the `psb-lint` command
+pip install "git+https://github.com/sudheervallandas/policyswapbench@v1.1.0"   # installs the `psb-lint` command
 psb-lint policies/                                    # files, folders or glob patterns
 psb-lint --fail-on-warning policies/ "extra/*.yaml"   # warnings fail too
 ```
 
-The base install is light (PyYAML and the compiler). `pip install ".[bench]"` adds the
-packages needed to regenerate the data and run the baselines.
+The base install is light (PyYAML and the compiler), which is all the linter needs.
+To regenerate the data, run the baselines or run the full test suite, install the
+`bench` extra, for example `pip install -e ".[bench]"` from a clone, or simply
+`pip install -r requirements.txt`.
 
 ### GitHub Action
 
@@ -280,7 +282,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: sudheervallandas/policyswapbench@main   # pin a release tag or commit once one is available
+      - uses: sudheervallandas/policyswapbench@v1.1.0
         with:
           paths: policies               # files, folders or globs, space or newline separated
           python-version: "3.12"        # 3.10 or newer
@@ -298,7 +300,7 @@ checks the action against its own policy files in
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/sudheervallandas/policyswapbench
-    rev: main            # pin a release tag or commit once one is available
+    rev: v1.1.0
     hooks:
       - id: psb-lint
         files: ^policies/            # only lint your policy folder

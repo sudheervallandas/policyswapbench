@@ -21,7 +21,7 @@ import yaml
 import predict_then_compile
 from predict_then_compile.policy_compiler import PolicyCompiler
 
-from . import __version__
+from .common import BENCH_VERSION
 from .common import (
     HELDOUT_POLICIES,
     MALFORMED_DIR,
@@ -236,7 +236,7 @@ def main(argv: list[str] | None = None) -> None:
         file_hashes[p.relative_to(ROOT).as_posix()] = sha256_file(p)
     manifest = {
         "benchmark": "PolicySwapBench",
-        "version": __version__,
+        "version": BENCH_VERSION,
         "seed": args.seed,
         "reference_compiler": {
             "package": "predict-then-compile",

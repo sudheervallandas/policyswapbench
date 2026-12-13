@@ -28,6 +28,7 @@ from typing import Any, Iterable, Sequence
 
 import yaml
 
+from . import __version__
 from .common import HARM_DOMAINS, INTERVENTIONS, RISK_DRIVERS, SEVERITIES
 
 ALLOWED_TOP = {"policy_id", "provenance", "source", "description", "version", "default", "priority", "speech_act_gate", "rules"}
@@ -112,6 +113,14 @@ def strict_errors(text: str) -> list[str]:
 
 YAML_SUFFIXES = (".yaml", ".yml")
 
+EXIT_OK = 0
+EXIT_FINDINGS = 1
+EXIT_NO_MATCH = 2
+
+
+def _is_yaml(path: Path) -> bool:
+    return path.suffix.lower() in YAML_SUFFIXES
+
 
 def _loads_without_strict(text: str) -> bool:
     """True if the Predict-then-Compile loader accepts the file with strict=False."""
@@ -130,7 +139,7 @@ def _loads_without_strict(text: str) -> bool:
 def lint_file(path: Path) -> list[tuple[str, str]]:
     """Return (level, message) pairs for one file. Level is "error" or "warning"."""
     try:
-        text = path.read_text(encoding="utf-8")
+        text = path.read_text(encoding="utf-8-sig")  # tolerate a UTF-8 byte-order mark
     except (OSError, UnicodeDecodeError) as exc:
         return [("error", f"cannot read file: {type(exc).__name__}")]
     msgs = strict_errors(text)
@@ -140,34 +149,53 @@ def lint_file(path: Path) -> list[tuple[str, str]]:
     return [(level, m) for m in msgs]
 
 
-def expand_paths(specs: Iterable[str]) -> list[Path]:
-    """Turn files, directories (searched recursively) and globs into a sorted file list."""
+def expand_paths(specs: Iterable[str]) -> tuple[list[Path], list[str]]:
+    """Turn files, directories (searched recursively) and globs into a sorted file list.
+
+    Also returns the specs that matched nothing, so a typo in one path is not hidden
+    by another path that did match.
+    """
     found: set[Path] = set()
+    missing: list[str] = []
     for spec in specs:
         p = Path(spec)
         if p.is_dir():
             for f in p.rglob("*"):
                 rel = f.relative_to(p).parts
-                if f.is_file() and f.suffix in YAML_SUFFIXES and not any(x.startswith(".") for x in rel):
+                if f.is_file() and _is_yaml(f) and not any(x.startswith(".") for x in rel):
                     found.add(f)
         elif p.is_file():
-            found.add(p)
+            found.add(p)  # an explicitly named file is checked whatever its suffix
         else:
-            for m in glob.glob(spec, recursive=True):
-                mp = Path(m)
-                if mp.is_file() and mp.suffix in YAML_SUFFIXES:
-                    found.add(mp)
-    return sorted(found)
+            hits = [Path(m) for m in glob.glob(spec, recursive=True)]
+            hits = [h for h in hits if h.is_file() and _is_yaml(h)]
+            if hits:
+                found.update(hits)
+            else:
+                missing.append(spec)
+    return sorted(found), missing
 
 
-def _escape_annotation(msg: str) -> str:
-    return msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+def _escape_data(text: str) -> str:
+    return text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
 
 
-def main(argv: Sequence[str] | None = None) -> int:
+def _escape_property(text: str) -> str:
+    # Property values also end at ':' and ',', so those must be escaped too.
+    return _escape_data(text).replace(":", "%3A").replace(",", "%2C")
+
+
+def _build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         prog="psb-lint",
         description="Check policy-as-code YAML files for mistakes that make a rule inert or ambiguous.",
+        epilog=(
+            "Exit codes: 0 = no blocking findings, 1 = errors (or warnings with "
+            "--fail-on-warning), 2 = a path matched no files, or no paths were given. "
+            "Directories are searched recursively for .yaml and .yml files, skipping "
+            "hidden folders. A file named directly is checked whatever its suffix."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     ap.add_argument("paths", nargs="+", help="files, directories or glob patterns")
     ap.add_argument("--fail-on-warning", action="store_true",
@@ -175,13 +203,23 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--format", choices=("text", "github"), default="text",
                     help="'github' also prints workflow annotations (::error / ::warning)")
     ap.add_argument("--allow-empty", action="store_true",
-                    help="do not fail when no YAML files match (useful in pre-commit)")
-    args = ap.parse_args(argv)
+                    help="exit 0 instead of 2 when a path matches no YAML files")
+    ap.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
+    return ap
 
-    files = expand_paths(args.paths)
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = _build_parser().parse_args(argv)
+
+    files, missing = expand_paths(args.paths)
+    for spec in missing:
+        print(f"psb-lint: no YAML files matched {spec!r}", file=sys.stderr)
+    if missing and not args.allow_empty:
+        return EXIT_NO_MATCH
     if not files:
-        print("psb-lint: no YAML files matched", file=sys.stderr)
-        return 0 if args.allow_empty else 2
+        if not missing:
+            print("psb-lint: no YAML files matched", file=sys.stderr)
+        return EXIT_OK if args.allow_empty else EXIT_NO_MATCH
 
     n_err = n_warn = n_clean = 0
     for f in files:
@@ -196,12 +234,12 @@ def main(argv: Sequence[str] | None = None) -> int:
                 n_warn += 1
             print(f"{f}: {level}: {msg}")
             if args.format == "github":
-                print(f"::{level} file={f}::{_escape_annotation(msg)}")
+                print(f"::{level} file={_escape_property(str(f))}::{_escape_data(msg)}")
 
     print(f"psb-lint: checked {len(files)} file(s): {n_clean} clean, {n_err} error(s), {n_warn} warning(s)")
     if n_err or (n_warn and args.fail_on_warning):
-        return 1
-    return 0
+        return EXIT_FINDINGS
+    return EXIT_OK
 
 
 if __name__ == "__main__":
