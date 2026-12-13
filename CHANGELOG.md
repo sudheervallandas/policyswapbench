@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- `psb.lint` now has a command line (`psb-lint` or `python -m psb.lint`) with an error and
+  warning level, `--fail-on-warning`, and GitHub annotations.
+- Added a composite GitHub Action (`action.yml`) and a pre-commit hook
+  (`.pre-commit-hooks.yaml`), with examples in `examples/` and a self-test workflow.
+- The base install is lighter: PyYAML and the compiler only. The data and baseline
+  packages moved to the `bench` extra (`requirements.txt` still installs everything).
+
 ## 1.0.0 — December 2026
 
 - Published on Hugging Face: https://huggingface.co/datasets/sudheervallandas/policyswapbench

@@ -1,0 +1,71 @@
+name: psb-lint self-test
+
+on:
+  pull_request:
+    paths:
+      - "action.yml"
+      - ".pre-commit-hooks.yaml"
+      - "src/psb/lint.py"
+      - "policies/**"
+      - "malformed_policies/**"
+      - "tests/test_lint_cli.py"
+      - ".github/workflows/psb-lint-selftest.yml"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  action:
+    name: Run the action on the repository's own fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shipped policies are clean (strict)
+        uses: ./
+        with:
+          paths: policies
+          fail-on-warning: "true"
+
+      - name: Control files are clean (glob pattern)
+        uses: ./
+        with:
+          paths: "malformed_policies/t5-control-*.yaml"
+          fail-on-warning: "true"
+
+      - name: Strict-tier files only warn by default
+        uses: ./
+        with:
+          paths: "malformed_policies/t5-strict-*.yaml"
+
+      - name: Strict-tier files fail with fail-on-warning
+        id: strict_fail
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: "malformed_policies/t5-strict-*.yaml"
+          fail-on-warning: "true"
+
+      - name: Core-tier files always fail
+        id: core_fail
+        continue-on-error: true
+        uses: ./
+        with:
+          paths: "malformed_policies/t5-core-*.yaml"
+
+      - name: Check the expected failures happened
+        shell: bash
+        run: |
+          test "${{ steps.strict_fail.outcome }}" = "failure"
+          test "${{ steps.core_fail.outcome }}" = "failure"
+
+  unit-tests:
+    name: CLI unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install . pytest
+      - run: python -m pytest -q tests/test_lint_cli.py

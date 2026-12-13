@@ -250,6 +250,65 @@ See `baselines/llm/README.md`. `python -m psb.llm_prompts` writes the prompts, a
 `python -m psb.evaluate` scores a JSONL predictions file. Report the exact model id,
 access date and decoding settings.
 
+## Use in CI / pre-commit
+
+The policy linter (`psb.lint`) can check your own policy-as-code YAML files before they
+land. It reports two levels of finding. An **error** is a file that even the 2.0.x
+Predict-then-Compile loader refuses. A **warning** is a strict-tier mistake: the file
+loads, but a rule is inert, quietly means something else, or fails later at runtime.
+Errors always fail the run. Warnings fail it only when you ask for that.
+
+### On the command line
+
+```bash
+pip install "git+https://github.com/sudheervallandas/policyswapbench"   # installs the `psb-lint` command
+psb-lint policies/                                    # files, folders or glob patterns
+psb-lint --fail-on-warning policies/ "extra/*.yaml"   # warnings fail too
+```
+
+The base install is light (PyYAML and the compiler). `pip install ".[bench]"` adds the
+packages needed to regenerate the data and run the baselines.
+
+### GitHub Action
+
+```yaml
+# .github/workflows/psb-lint.yml
+name: Policy lint
+on: [pull_request]
+jobs:
+  psb-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sudheervallandas/policyswapbench@main   # pin a release tag or commit once one is available
+        with:
+          paths: policies               # files, folders or globs, space or newline separated
+          python-version: "3.12"        # 3.10 or newer
+          fail-on-warning: "true"       # optional, default "false"
+```
+
+Findings show up as inline annotations on the pull request. The same snippet lives in
+[`examples/psb-lint-workflow.yml`](examples/psb-lint-workflow.yml), and this repository
+checks the action against its own policy files in
+[`.github/workflows/psb-lint-selftest.yml`](.github/workflows/psb-lint-selftest.yml).
+
+### pre-commit
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/sudheervallandas/policyswapbench
+    rev: main            # pin a release tag or commit once one is available
+    hooks:
+      - id: psb-lint
+        files: ^policies/            # only lint your policy folder
+        args: [--fail-on-warning]    # optional
+```
+
+Then run `pre-commit run --all-files`. Without a `files:` setting the hook looks at every
+YAML file in your repository, so narrowing it to your policy folder is a good idea. More in
+[`examples/pre-commit-config.yaml`](examples/pre-commit-config.yaml).
+
 ## Reproducing
 
 Step-by-step instructions, expected numbers, and how to score your own system: [REPRODUCE.md](REPRODUCE.md).

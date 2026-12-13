@@ -5,11 +5,26 @@ time. Tier "strict" errors are mistakes that v2.0.0 accepted silently but that
 make a rule inert, change semantics without warning, or crash later at runtime.
 Version 2.1.0 rejects both tiers by default (strict=True). This linter is an
 independent implementation, kept as a cross-check and as a stand-alone tool.
+
+Command line (also installed as `psb-lint`):
+
+    python -m psb.lint policies/ my-policy.yaml "more/*.yaml"
+    python -m psb.lint --fail-on-warning --format github policies/
+
+Findings come in two levels. An *error* is a file that even the 2.0.x loader
+(`strict=False`) refuses to load. A *warning* is a strict-tier mistake: the file
+loads, but a rule is inert, means something different from what it says, or
+fails later at runtime. Errors always make the command exit with status 1;
+warnings do so only with `--fail-on-warning`.
 """
 
 from __future__ import annotations
 
-from typing import Any
+import argparse
+import glob
+import sys
+from pathlib import Path
+from typing import Any, Iterable, Sequence
 
 import yaml
 
@@ -89,3 +104,105 @@ def strict_errors(text: str) -> list[str]:
             elif any(s not in SEVERITIES for s in sev):
                 errs.append(f"rule {rid!r}: severity out of range")
     return errs
+
+
+# ---------------------------------------------------------------------------
+# Command line
+# ---------------------------------------------------------------------------
+
+YAML_SUFFIXES = (".yaml", ".yml")
+
+
+def _loads_without_strict(text: str) -> bool:
+    """True if the Predict-then-Compile loader accepts the file with strict=False."""
+    from predict_then_compile.policy_compiler import PolicyCompiler
+
+    try:
+        pol = yaml.safe_load(text)
+        if not isinstance(pol, dict):
+            return False
+        PolicyCompiler(pol, strict=False)
+    except Exception:  # any load-time rejection counts as a core error
+        return False
+    return True
+
+
+def lint_file(path: Path) -> list[tuple[str, str]]:
+    """Return (level, message) pairs for one file. Level is "error" or "warning"."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [("error", f"cannot read file: {type(exc).__name__}")]
+    msgs = strict_errors(text)
+    if not msgs:
+        return []
+    level = "warning" if _loads_without_strict(text) else "error"
+    return [(level, m) for m in msgs]
+
+
+def expand_paths(specs: Iterable[str]) -> list[Path]:
+    """Turn files, directories (searched recursively) and globs into a sorted file list."""
+    found: set[Path] = set()
+    for spec in specs:
+        p = Path(spec)
+        if p.is_dir():
+            for f in p.rglob("*"):
+                rel = f.relative_to(p).parts
+                if f.is_file() and f.suffix in YAML_SUFFIXES and not any(x.startswith(".") for x in rel):
+                    found.add(f)
+        elif p.is_file():
+            found.add(p)
+        else:
+            for m in glob.glob(spec, recursive=True):
+                mp = Path(m)
+                if mp.is_file() and mp.suffix in YAML_SUFFIXES:
+                    found.add(mp)
+    return sorted(found)
+
+
+def _escape_annotation(msg: str) -> str:
+    return msg.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        prog="psb-lint",
+        description="Check policy-as-code YAML files for mistakes that make a rule inert or ambiguous.",
+    )
+    ap.add_argument("paths", nargs="+", help="files, directories or glob patterns")
+    ap.add_argument("--fail-on-warning", action="store_true",
+                    help="exit with status 1 on strict-tier warnings as well as errors")
+    ap.add_argument("--format", choices=("text", "github"), default="text",
+                    help="'github' also prints workflow annotations (::error / ::warning)")
+    ap.add_argument("--allow-empty", action="store_true",
+                    help="do not fail when no YAML files match (useful in pre-commit)")
+    args = ap.parse_args(argv)
+
+    files = expand_paths(args.paths)
+    if not files:
+        print("psb-lint: no YAML files matched", file=sys.stderr)
+        return 0 if args.allow_empty else 2
+
+    n_err = n_warn = n_clean = 0
+    for f in files:
+        findings = lint_file(f)
+        if not findings:
+            n_clean += 1
+            continue
+        for level, msg in findings:
+            if level == "error":
+                n_err += 1
+            else:
+                n_warn += 1
+            print(f"{f}: {level}: {msg}")
+            if args.format == "github":
+                print(f"::{level} file={f}::{_escape_annotation(msg)}")
+
+    print(f"psb-lint: checked {len(files)} file(s): {n_clean} clean, {n_err} error(s), {n_warn} warning(s)")
+    if n_err or (n_warn and args.fail_on_warning):
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

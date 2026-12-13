@@ -1,0 +1,20 @@
+# Copy this file to .github/workflows/psb-lint.yml in your own repository.
+name: Policy lint
+
+on:
+  pull_request:
+    paths:
+      - "policies/**"
+  push:
+    branches: [main]
+
+jobs:
+  psb-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: sudheervallandas/policyswapbench@main   # pin a release tag or commit once one is available
+        with:
+          paths: policies
+          python-version: "3.12"
+          fail-on-warning: "true"
